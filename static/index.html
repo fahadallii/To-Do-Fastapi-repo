@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TASKS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0e0e;
+      --surface: #1a1a1a;
+      --border: #2e2e2e;
+      --accent: #d4ff00;
+      --accent-dim: #a8cc00;
+      --text: #f0f0f0;
+      --muted: #666;
+      --done: #333;
+      --done-text: #555;
+      --danger: #ff3b3b;
+      --radius: 2px;
+      --mono: 'Space Mono', monospace;
+      --display: 'Bebas Neue', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 60px 20px;
+    }
+
+    .container { width: 100%; max-width: 640px; }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 12px;
+      margin-bottom: 40px;
+    }
+
+    .header h1 {
+      font-family: var(--display);
+      font-size: 72px;
+      letter-spacing: 4px;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .header .stats {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: right;
+      line-height: 1.8;
+      padding-bottom: 4px;
+    }
+
+    .stats span { color: var(--accent); }
+
+    /* Input */
+    .input-row { display: flex; gap: 8px; margin-bottom: 32px; }
+
+    input[type="text"] {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 14px 16px;
+      outline: none;
+      border-radius: var(--radius);
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]::placeholder { color: var(--muted); }
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    button {
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 12px;
+      border-radius: var(--radius);
+      border: none;
+      transition: all 0.15s;
+    }
+
+    .btn-add {
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 14px 22px;
+      text-transform: uppercase;
+    }
+
+    .btn-add:hover { background: var(--accent-dim); }
+    .btn-add:active { transform: scale(0.97); }
+
+    /* Filters */
+    .filters { display: flex; gap: 2px; margin-bottom: 20px; }
+
+    .filter-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border) !important;
+      padding: 7px 16px;
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-radius: var(--radius);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+      border-color: var(--accent) !important;
+    }
+
+    .filter-btn:hover:not(.active) { border-color: var(--accent) !important; color: var(--accent); }
+
+    /* Task List */
+    .task-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      transition: all 0.2s;
+      animation: slideIn 0.2s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .task-item:hover { border-color: #3e3e3e; }
+    .task-item.done  { background: var(--done); border-color: var(--done); }
+
+    /* Checkbox */
+    .check {
+      width: 20px; height: 20px;
+      border: 2px solid var(--border);
+      border-radius: 2px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .task-item.done .check { background: var(--accent); border-color: var(--accent); }
+    .check svg { display: none; }
+    .task-item.done .check svg { display: block; }
+    .check:hover { border-color: var(--accent); }
+
+    /* Task text */
+    .task-text {
+      flex: 1;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .task-item.done .task-text { color: var(--done-text); text-decoration: line-through; }
+
+    .task-meta {
+      font-size: 10px;
+      color: var(--muted);
+      flex-shrink: 0;
+      display: none;
+    }
+
+    @media (min-width: 480px) { .task-meta { display: block; } }
+
+    /* Delete button */
+    .btn-delete {
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 8px;
+      font-size: 14px;
+      border-radius: var(--radius);
+      opacity: 0;
+      transition: all 0.15s;
+    }
+
+    .task-item:hover .btn-delete { opacity: 1; }
+    .btn-delete:hover { color: var(--danger); background: rgba(255,59,59,0.08); }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .empty .icon { font-size: 32px; margin-bottom: 12px; }
+
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      background: var(--accent);
+      color: #000;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transform: translateY(60px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>TASKS</h1>
+      <div class="stats">
+        <div>TOTAL &nbsp;<span id="count-total">0</span></div>
+        <div>DONE &nbsp;&nbsp;<span id="count-done">0</span></div>
+        <div>LEFT &nbsp;&nbsp;<span id="count-left">0</span></div>
+      </div>
+    </div>
+
+    <div class="input-row">
+      <input type="text" id="task-input" placeholder="What needs to be done..." maxlength="200" />
+      <button class="btn-add" id="add-btn">+ ADD</button>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">ALL</button>
+      <button class="filter-btn" data-filter="active">ACTIVE</button>
+      <button class="filter-btn" data-filter="done">DONE</button>
+    </div>
+
+    <div class="task-list" id="task-list">
+      <div class="loading">LOADING...</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API = '';
+    let tasks = [];
+    let filter = 'all';
+
+    const listEl = document.getElementById('task-list');
+    const inputEl = document.getElementById('task-input');
+    const addBtn  = document.getElementById('add-btn');
+    const toast   = document.getElementById('toast');
+
+    // ── API calls ────────────────────────────────────────────────────────
+    async function fetchTasks() {
+      const res = await fetch(`${API}/tasks`);
+      tasks = await res.json();
+      render();
+    }
+
+    async function addTask() {
+      const title = inputEl.value.trim();
+      if (!title) { inputEl.focus(); return; }
+
+      addBtn.disabled = true;
+      try {
+        const res = await fetch(`${API}/tasks`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title })
+        });
+        const task = await res.json();
+        tasks.unshift(task);
+        inputEl.value = '';
+        render();
+        showToast('TASK ADDED');
+      } finally {
+        addBtn.disabled = false;
+        inputEl.focus();
+      }
+    }
+
+    async function toggleTask(id) {
+      const res = await fetch(`${API}/tasks/${id}`, { method: 'PATCH' });
+      const updated = await res.json();
+      tasks = tasks.map(t => t.id === id ? updated : t);
+      render();
+    }
+
+    async function deleteTask(id) {
+      await fetch(`${API}/tasks/${id}`, { method: 'DELETE' });
+      tasks = tasks.filter(t => t.id !== id);
+      render();
+      showToast('TASK REMOVED');
+    }
+
+    // ── Render ───────────────────────────────────────────────────────────
+    function render() {
+      const visible = tasks.filter(t => {
+        if (filter === 'active') return !t.completed;
+        if (filter === 'done')   return t.completed;
+        return true;
+      });
+
+      document.getElementById('count-total').textContent = tasks.length;
+      document.getElementById('count-done').textContent  = tasks.filter(t => t.completed).length;
+      document.getElementById('count-left').textContent  = tasks.filter(t => !t.completed).length;
+
+      if (!visible.length) {
+        const msgs = {
+          all:    { icon: '◻', text: 'NO TASKS YET — ADD ONE ABOVE' },
+          active: { icon: '✓', text: 'NOTHING LEFT TO DO' },
+          done:   { icon: '○', text: 'NO COMPLETED TASKS' },
+        };
+        const m = msgs[filter];
+        listEl.innerHTML = `<div class="empty"><div class="icon">${m.icon}</div>${m.text}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = visible.map(t => `
+        <div class="task-item ${t.completed ? 'done' : ''}" data-id="${t.id}">
+          <div class="check" onclick="toggleTask(${t.id})">
+            <svg width="12" height="10" viewBox="0 0 12 10" fill="none">
+              <path d="M1 5l3.5 3.5L11 1" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="task-text">${escHtml(t.title)}</span>
+          <span class="task-meta">${formatDate(t.created_at)}</span>
+          <button class="btn-delete" onclick="deleteTask(${t.id})" title="Delete">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────────────
+    function formatDate(iso) {
+      const d = new Date(iso);
+      return `${d.getMonth()+1}/${d.getDate()}/${String(d.getFullYear()).slice(2)}`;
+    }
+
+    function escHtml(str) {
+      return str
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    // ── Events ────────────────────────────────────────────────────────────
+    addBtn.addEventListener('click', addTask);
+    inputEl.addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        filter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        render();
+      });
+    });
+
+    // ── Init ──────────────────────────────────────────────────────────────
+    fetchTasks();
+  </script>
+</body>
+</html>
